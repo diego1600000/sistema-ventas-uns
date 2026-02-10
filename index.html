@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Distribuidora | Gestión de Ventas</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 900px; margin: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #2e7d32; border-bottom: 2px solid #e8f5e9; padding-bottom: 10px; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        select, input, button { width: 100%; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: #2e7d32; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #1b5e20; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>Nueva Venta</h2>
+            <form id="ventaForm">
+                <label>Vendedor</label>
+                <select id="vendedor">
+                    <option>Pepito</option><option>Carmen</option><option>Rosa</option>
+                    <option>Gloria</option><option>Fran</option><option>Monica</option>
+                </select>
+                <label>1. Categoría</label>
+                <select id="categoria" onchange="actualizarProductos()">
+                    <option value="">-- Seleccione --</option>
+                    <option value="Frutas">Frutas</option>
+                    <option value="Hortalizas">Hortalizas</option>
+                    <option value="Verduras">Verduras</option>
+                </select>
+                <label>2. Producto</label>
+                <select id="producto">
+                    <option value="">-- Elija categoría primero --</option>
+                </select>
+                <label>Cantidad (Kilos)</label>
+                <input type="number" id="kilos" step="0.01" required>
+                <button type="submit">REGISTRAR VENTA</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2>Resumen Diario</h2>
+            <table id="tablaResumen">
+                <thead>
+                    <tr><th>Vendedor</th><th>Producto</th><th>Total (S/)</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Datos sincronizados con SQL [cite: 27]
+        var productosData = {
+            'Frutas': [{n: 'Naranjas', p: 1.00}, {n: 'Melocoton', p: 2.00}],
+            'Hortalizas': [{n: 'Esparragos', p: 1.50}, {n: 'Pimientos', p: 0.80}],
+            'Verduras': [{n: 'Tomates', p: 1.20}, {n: 'Lechugas', p: 0.90}]
+        };
+
+        function actualizarProductos() {
+            var cat = document.getElementById('categoria').value;
+            var pSel = document.getElementById('producto');
+            pSel.innerHTML = '<option value="">-- Seleccione Producto --</option>';
+            if (cat && productosData[cat]) {
+                productosData[cat].forEach(function(item) {
+                    var opt = document.createElement('option');
+                    opt.value = item.n;
+                    opt.text = item.n + " (S/ " + item.p.toFixed(2) + "/kg)";
+                    opt.setAttribute('data-precio', item.p);
+                    pSel.appendChild(opt);
+                });
+            }
+        }
+
+        document.getElementById('ventaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var v = document.getElementById('vendedor').value;
+            var pSel = document.getElementById('producto');
+            var prodNombre = pSel.value;
+            var precio = parseFloat(pSel.options[pSel.selectedIndex].getAttribute('data-precio'));
+            var kg = parseFloat(document.getElementById('kilos').value);
+            var total = kg * precio;
+
+            var datosVenta = {
+                vendedor: v,
+                nombre_producto: prodNombre,
+                precio: precio,
+                kilos: kg,
+                monto: total
+            };
+
+            // Petición al servidor (Ruta relativa para que funcione en cualquier link) [cite: 30]
+            fetch('/api/ventas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosVenta)
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    var tbody = document.querySelector('#tablaResumen tbody');
+                    var fila = "<tr><td>"+v+"</td><td>"+prodNombre+"</td><td>"+total.toFixed(2)+"</td></tr>";
+                    tbody.innerHTML += fila;
+                    document.getElementById('ventaForm').reset();
+                    actualizarProductos();
+                    alert("Venta registrada con éxito.");
+                }
+            })
+            .catch(function(error) {
+                alert("Error de conexión con el servidor.");
+            });
+        });
+    </script>
+</body>
+</html>

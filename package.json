@@ -1,0 +1,1 @@
+{"name":"sistema-distribuidora","version":"1.0.0","description":"Sistema de gestión de ventas para práctica de Arquitectura de Software","main":"server.js","scripts":{"start":"node server.js"},"dependencies":{"mysql2":"^3.16.3"}}
