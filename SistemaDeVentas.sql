@@ -1,6 +1,3 @@
-CREATE DATABASE SistemaDeVentas;
-USE SistemaDeVentas;
-
 CREATE TABLE Categoria (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre_categoria VARCHAR(50) NOT NULL
@@ -36,4 +33,5 @@ INSERT INTO Vendedores (nombre_vendedor) VALUES ('Pepito'), ('Carmen'), ('Rosa')
 INSERT INTO Productos (nombre_producto, precio, id_categoria) VALUES 
 ('Naranjas', 1.00, 1), ('Melocoton', 2.00, 1), 
 ('Esparragos', 1.50, 2), ('Pimientos', 0.80, 2),
+
 ('Tomates', 1.20, 3), ('Lechugas', 0.90, 3);
